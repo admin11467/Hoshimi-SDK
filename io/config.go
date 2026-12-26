@@ -7,11 +7,11 @@ import (
 )
 
 func GetConfig(label string) (any,error){
-	value := Hoshimi.Config.Config[label]
-	if value == "" {
-		return nil,errors.New("No Config") 
+	if v, ok := Hoshimi.Config.Config[label];ok{
+		return v,nil
+	}else{
+		return nil,errors.New("No Config")
 	}
-	return value,nil
 }
 
 func GetAllConfig()(any){

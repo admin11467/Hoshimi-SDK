@@ -11,6 +11,10 @@ import (
 	Hoshimi "github.com/admin11467/Hoshimi-SDK"
 	internal "github.com/admin11467/Hoshimi-SDK/internal/http"
 	server "github.com/admin11467/Hoshimi-SDK/internal/server"
+	metrics "github.com/admin11467/Hoshimi-SDK/metrics"
+	//utl "github.com/admin11467/Hoshimi-SDK/internal/utl"
+
+	"github.com/prometheus/client_golang/prometheus"
 )
 
 type initializeRequest struct {
@@ -24,13 +28,19 @@ type initializeResponse struct {
 
 func Initialize() {
 
-	config := Hoshimi.Config
-	config.WorkerId = fmt.Sprint("%s_%s", config.HoshimiJobId, config.JobCompletionIndex)
+	config := &Hoshimi.Config
+	config.WorkerId = fmt.Sprintf("%s_%s", config.HoshimiJobId, config.JobCompletionIndex)
+
+	metrics.Prometheus = prometheus.NewRegistry()
+
+	go server.ServerSetUp()
+
+	//utl.ServerCheck()
 
 	initializeReq := initializeRequest{
 		WorkerId: config.WorkerId,
 		PodIP:    config.PodIP,
-	}
+	}	
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -63,9 +73,5 @@ func Initialize() {
 	}
 
 	config.Config = respBody.config
-
-	MetricsInit()
-	
-	server.ServerSetUp()
 }
 
